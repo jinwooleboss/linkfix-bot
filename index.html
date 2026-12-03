@@ -113,7 +113,20 @@ function openLink() {
     const value = document.getElementById("link").value.trim();
 
     try {
-        const url = new URL(value);
+        let normalized = value;
+
+        if (normalized.startsWith("intent://")) {
+            const marker = normalized.indexOf("#Intent;");
+
+            if (marker === -1) {
+                throw new Error("Intent invalide");
+            }
+
+            normalized = "https://" +
+                normalized.slice("intent://".length, marker);
+        }
+
+        const url = new URL(normalized);
 
         if (
             url.protocol !== "https:" ||
@@ -124,15 +137,14 @@ function openLink() {
 
         currentUrl = url.href;
 
-        const viewer = document.getElementById("viewer");
-        viewer.src = currentUrl;
-        viewer.style.display = "block";
-
+        document.getElementById("viewer").style.display = "none";
         document.getElementById("external").style.display = "block";
         document.getElementById("status").textContent =
-            "Chargement de la page de vérification...";
+            "Lien reconnu. Appuie sur « Ouvrir dans le navigateur » pour continuer.";
 
     } catch (error) {
+        currentUrl = "";
+        document.getElementById("external").style.display = "none";
         document.getElementById("status").textContent =
             "Lien invalide ou plateforme non autorisée.";
     }
