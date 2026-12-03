@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width, initial-scale=1">
+<title>LinkFix</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 22px;
+    background: #101014;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 500px;
+    margin: 35px auto;
+}
+
+h1 { color: #a78bfa; }
+
+p { color: #aaa; line-height: 1.6; }
+
+input {
+    width: 100%;
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid #444;
+    background: #202027;
+    color: white;
+    margin: 15px 0;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: #7545e8;
+    color: white;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+#status {
+    margin-top: 15px;
+    color: #aaa;
+    font-size: 14px;
+}
+
+#viewer {
+    display: none;
+    width: 100%;
+    height: 65vh;
+    margin-top: 20px;
+    border: 1px solid #444;
+    border-radius: 10px;
+    background: white;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🔗 LINKFIX</h1>
+
+<p>
+Colle ton lien Public Bots Hub pour commencer
+la vérification.
+</p>
+
+<input
+ id="link"
+ type="url"
+ placeholder="Colle ton lien ici"
+ autocomplete="off"
+>
+
+<button onclick="openLink()">Continuer</button>
+
+<div id="status"></div>
+
+<iframe
+ id="viewer"
+ title="Public Bots Hub"
+ referrerpolicy="no-referrer">
+</iframe>
+
+<button id="external"
+ style="display:none"
+ onclick="openExternal()">
+Ouvrir dans le navigateur
+</button>
+
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+let currentUrl = "";
+
+function openLink() {
+    const value = document.getElementById("link").value.trim();
+
+    try {
+        const url = new URL(value);
+
+        if (
+            url.protocol !== "https:" ||
+            url.hostname !== "publicbotshub-verify.koyeb.app"
+        ) {
+            throw new Error("Lien non autorisé");
+        }
+
+        currentUrl = url.href;
+
+        const viewer = document.getElementById("viewer");
+        viewer.src = currentUrl;
+        viewer.style.display = "block";
+
+        document.getElementById("external").style.display = "block";
+        document.getElementById("status").textContent =
+            "Chargement de la page de vérification...";
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "Lien invalide ou plateforme non autorisée.";
+    }
+}
+
+function openExternal() {
+    if (!currentUrl) return;
+
+    if (tg) {
+        tg.openLink(currentUrl);
+    } else {
+        window.open(currentUrl, "_blank");
+    }
+}
+</script>
+</body>
+</html>
